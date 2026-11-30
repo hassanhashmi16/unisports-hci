@@ -1,4 +1,4 @@
-import { icon } from "./graphics.js?v=6";
+import { icon } from "./graphics.js?v=7";
 
 const timeZone = "Asia/Karachi";
 export const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone });
@@ -13,6 +13,12 @@ export const href = (path, filters) => `#${path}${filters?.size ? `?${filters}` 
 export const escapeText = value => value.replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[char]);
+export const breadcrumbs = items => `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>${items.map((item, index) => {
+  const current = index === items.length - 1 || !item.href;
+  return `<li>${current
+    ? `<span aria-current="page">${escapeText(item.label)}</span>`
+    : `<a href="${item.href}">${escapeText(item.label)}</a>`}</li>`;
+}).join("")}</ol></nav>`;
 
 export function shareControl(label) {
   return `<div class="share">

@@ -1,7 +1,7 @@
-import { clock, dayOf, getCategory, getSport, matches, sports } from "./data.js?v=6";
-import { enableSharing, enhanceSelects, href, longDate, shareControl, shortDate, timeLabel } from "./ui.js?v=6";
+import { clock, dayOf, getCategory, getSport, matches, sports } from "./data.js?v=7";
+import { breadcrumbs, enableSharing, enhanceSelects, href, longDate, shareControl, shortDate, timeLabel } from "./ui.js?v=7";
 
-import { icon, sportMark } from "./graphics.js?v=6";
+import { icon, sportMark } from "./graphics.js?v=7";
 
 const byStart = (a, b) => Date.parse(a.when) - Date.parse(b.when);
 const isPending = match => match.status === "Delayed";
@@ -33,7 +33,9 @@ export function scheduleFilters(query) {
 
 export function renderFixtures(main, params) {
   const results = params.get("view") === "results";
-  main.innerHTML = `<div class="page-heading schedule-title"><h1 tabindex="-1">Fixtures <em>&amp;</em> Results</h1>
+  main.innerHTML = `${breadcrumbs(results
+    ? [{ label: "Home", href: "./index.html" }, { label: "Fixtures & Results", href: "#/fixtures" }, { label: "Results" }]
+    : [{ label: "Home", href: "./index.html" }, { label: "Fixtures & Results" }])}<div class="page-heading schedule-title"><h1 tabindex="-1">Fixtures <em>&amp;</em> Results</h1>
     <time class="dateline" datetime="${dayOf(clock)}">${icon("calendar")}${longDate.format(clock)}</time></div>
     <nav class="schedule-views" aria-label="Match lists"></nav>
     <form class="filters schedule-filters" aria-label="Filter matches">
@@ -118,7 +120,14 @@ export function renderMatch(main, match, params) {
   const category = getCategory(sport, match.category);
   const event = `/tournaments/${sport.id}/${category.id}`;
   const previous = match.previous ?? (isPending(match) ? match : null);
-  main.innerHTML = `<a class="back-link" href="${href("/fixtures", params)}">Fixtures &amp; Results</a>
+  const sportParams = new URLSearchParams(params);
+  sportParams.set("sport", sport.id);
+  main.innerHTML = `${breadcrumbs([
+    { label: "Home", href: "./index.html" },
+    { label: "Fixtures & Results", href: href("/fixtures", params) },
+    { label: sport.name, href: href("/fixtures", sportParams) },
+    { label: match.sides.join(" vs ") },
+  ])}<a class="back-link" href="${href("/fixtures", params)}">Fixtures &amp; Results</a>
     <header class="scoreboard"><div class="scoreboard-top"><span>${sportMark(sport)} ${sport.name} · ${category.name}</span>
       <span class="status ${match.status.toLowerCase()}">${match.status}</span></div>
       <h1 tabindex="-1"><span>${match.sides[0]}</span> <small>vs</small> <span>${match.sides[1]}</span></h1>

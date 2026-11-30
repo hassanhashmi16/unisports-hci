@@ -1,7 +1,7 @@
-import { confirmedEntry, fees, getCategory, getMatch, getSport, isOpen, sports } from "./data.js?v=6";
-import { escapeText, timeLabel, shortDate } from "./ui.js?v=6";
+import { confirmedEntry, fees, getCategory, getMatch, getSport, isOpen, sports } from "./data.js?v=7";
+import { breadcrumbs, escapeText, timeLabel, shortDate } from "./ui.js?v=7";
 
-import { icon, sportMark } from "./graphics.js?v=6";
+import { icon, sportMark } from "./graphics.js?v=7";
 
 const prefix = "unisports.entries.v1/";
 const pending = "Pending verification";
@@ -90,7 +90,7 @@ export function renderEntries(main, id, updated = false) {
     <p>Affected categories: ${unreadable.join(", ")}. Contact the Student Centre if you need help verifying one of these entries.</p></div>` : "";
   document.title = (id ? "Entry receipt" : "My Entries") + " · UniSports";
   if (!id) {
-    main.innerHTML = `<div class="page-heading"><h1 tabindex="-1">My Entries</h1></div>
+    main.innerHTML = `${breadcrumbs([{ label: "Home", href: "./index.html" }, { label: "My Entries" }])}<div class="page-heading"><h1 tabindex="-1">My Entries</h1></div>
       <p class="local-note">${icon("ticket")} Your entries on this browser. Clearing site data removes your saved registrations.</p>
       ${warning}
       ${entries.length ? '<ul class="board-list entries-list">' + entries.map(entry => {
@@ -106,7 +106,11 @@ export function renderEntries(main, id, updated = false) {
   }
   const entry = entries.find(record => record.id === id);
   if (!entry) {
-    main.innerHTML = `<h1 tabindex="-1">Entry unavailable</h1><p>This reference is unavailable on this browser.</p>
+    main.innerHTML = `${breadcrumbs([
+      { label: "Home", href: "./index.html" },
+      { label: "My Entries", href: "#/entries" },
+      { label: "Entry unavailable" },
+    ])}<h1 tabindex="-1">Entry unavailable</h1><p>This reference is unavailable on this browser.</p>
       ${warning}<a class="back-link" href="#/entries">My Entries</a>`;
     return;
   }
@@ -115,7 +119,11 @@ export function renderEntries(main, id, updated = false) {
   const event = sport.id + "/" + category.id;
   const verified = entry.status === "Confirmed";
   const editable = canEditRoster(entry, sport, category);
-  main.innerHTML = `<a class="back-link" href="#/entries">My Entries</a>
+  main.innerHTML = `${breadcrumbs([
+    { label: "Home", href: "./index.html" },
+    { label: "My Entries", href: "#/entries" },
+    { label: entry.id },
+  ])}<a class="back-link" href="#/entries">My Entries</a>
     <div class="page-heading"><h1 tabindex="-1">${verified ? "Entry confirmed" : "Entry received"}</h1>
       <span class="status ${verified ? "open" : "delayed"}">${entry.status}</span></div>
     <ol class="entry-progress" aria-label="Registration progress"><li>1. Details</li><li>2. Review</li><li aria-current="step">3. Receipt</li></ol>

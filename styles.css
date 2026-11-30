@@ -145,6 +145,13 @@ input, select { min-height: 44px; max-width: 100%; min-width: 0; color: var(--in
 .select-option[aria-selected="true"] .icon { opacity: 1; }
 #filter-summary { margin-left: auto; display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: .88rem; }
 .text-button, .back-link, .panel-foot, .primary-action, .receipt-link, .review-row a { min-height: 44px; display: inline-flex; align-items: center; gap: .5rem; font-weight: 650; }
+.breadcrumbs { margin: 0 0 .55rem; }
+.breadcrumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .45rem; font-size: .875rem; line-height: 1.4; color: var(--muted); }
+.breadcrumbs li { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; }
+.breadcrumbs li + li::before { content: "›" / ""; color: var(--muted); opacity: .75; }
+.breadcrumbs a { color: var(--blue); text-decoration: none; font-weight: 600; padding: .2rem .1rem; border-radius: 3px; }
+.breadcrumbs a:hover { text-decoration: underline; text-underline-offset: .18em; }
+.breadcrumbs [aria-current="page"] { color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
 .text-button { background: transparent; border: none; padding: .4rem .25rem; color: var(--blue); text-decoration: underline; text-underline-offset: .2em; }
 .back-link { font-size: .93rem; }
 main > .back-link { text-decoration: none; }

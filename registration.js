@@ -1,8 +1,8 @@
-import { fees, isOpen } from "./data.js?v=6";
-import { shortDate, timeLabel, escapeText } from "./ui.js?v=6";
-import { canEditRoster, findEntry, saveEntry } from "./entries.js?v=6";
+import { fees, isOpen } from "./data.js?v=7";
+import { breadcrumbs, shortDate, timeLabel, escapeText } from "./ui.js?v=7";
+import { canEditRoster, findEntry, saveEntry } from "./entries.js?v=7";
 
-import { sportMark } from "./graphics.js?v=6";
+import { sportMark } from "./graphics.js?v=7";
 
 // Drafts belong to this tab and event. Only a later submission creates an entry.
 const drafts = new Map();
@@ -80,14 +80,24 @@ export function renderRegistration(main, sport, category, step, query, editing =
   const fee = fees[kind];
   if (editing ? !canEditRoster(stored, sport, category) : stored) {
     document.title = "Entry status · UniSports";
-    main.innerHTML = `<h1 tabindex="-1">${editing ? "Roster editing unavailable" : "Entry already received"}</h1>
+    const statusLabel = editing ? "Roster editing unavailable" : "Entry already received";
+    const trail = stored
+      ? [{ label: "Home", href: "./index.html" }, { label: "My Entries", href: "#/entries" }, { label: stored.id, href: receipt }, { label: statusLabel }]
+      : [{ label: "Home", href: "./index.html" }, { label: "Tournaments", href: "#/" }, { label: sport.name, href: `#/tournaments/${sport.id}` }, { label: category.name, href: `#/tournaments/${event}` }, { label: statusLabel }];
+    main.innerHTML = `${breadcrumbs(trail)}<h1 tabindex="-1">${statusLabel}</h1>
       <p>${editing ? "The team entry must be pending and registration still open. Contact the Student Centre for corrections." : "You have an entry in this category."}</p>
       <a class="back-link" href="${receipt || eventLink}">${receipt ? "View my entry" : "Tournament details"}</a>`;
     return "h1";
   }
   if (!isOpen(sport)) {
     document.title = `Registration closed · ${sport.name} · UniSports`;
-    main.innerHTML = `<h1 tabindex="-1">Registration closed</h1>
+    main.innerHTML = `${breadcrumbs([
+      { label: "Home", href: "./index.html" },
+      { label: "Tournaments", href: "#/" },
+      { label: sport.name, href: `#/tournaments/${sport.id}` },
+      { label: category.name, href: `#/tournaments/${event}` },
+      { label: "Registration closed" },
+    ])}<h1 tabindex="-1">Registration closed</h1>
       <p>The deadline for ${sport.name} has passed.</p><a class="back-link" href="${eventLink}">View tournament</a>`;
     return "h1";
   }
@@ -108,7 +118,21 @@ export function renderRegistration(main, sport, category, step, query, editing =
       <div><dt>Deadline</dt><dd>${shortDate.format(new Date(sport.closes))}, ${timeLabel(sport.closes)} Lahore time</dd></div>
       <div><dt>Payment</dt><dd>After submission, pay at the Student Centre and give staff your entry reference.</dd></div>
     </dl></aside>`;
-  main.innerHTML = `<a class="back-link" href="${eventLink}">${editing ? "View saved entry" : "Back to " + sport.name}</a>
+  const trail = editing
+    ? [
+        { label: "Home", href: "./index.html" },
+        { label: "My Entries", href: "#/entries" },
+        { label: stored.id, href: receipt },
+        { label: reviewing ? "Review roster" : "Edit roster" },
+      ]
+    : [
+        { label: "Home", href: "./index.html" },
+        { label: "Tournaments", href: "#/" },
+        { label: sport.name, href: `#/tournaments/${sport.id}` },
+        { label: category.name, href: eventLink },
+        { label: reviewing ? "Review entry" : "Registration" },
+      ];
+  main.innerHTML = `${breadcrumbs(trail)}<a class="back-link" href="${eventLink}">${editing ? "View saved entry" : "Back to " + sport.name}</a>
     <div class="page-heading"><h1 tabindex="-1">${reviewing ? "Review entry" : editing ? "Edit roster" : "Registration details"}</h1>
       <span>${sport.name} · ${category.name}</span></div>
     <ol class="entry-progress" aria-label="Registration progress">

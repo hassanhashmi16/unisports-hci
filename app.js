@@ -1,13 +1,13 @@
 import {
   clock, dayOf, fees, getCategory, getMatch, getSport, isOpen, matches, sports,
-} from "./data.js?v=6";
+} from "./data.js?v=7";
 
-import { bracket, matchRow, renderFixtures, renderMatch, scheduleFilters } from "./fixtures.js?v=6";
-import { registerLabel, renderRegistration } from "./registration.js?v=6";
-import { findEntry, renderEntries } from "./entries.js?v=6";
-import { enableSharing, enhanceSelects, href, longDate, shareControl, shortDate, timeLabel } from "./ui.js?v=6";
+import { bracket, matchRow, renderFixtures, renderMatch, scheduleFilters } from "./fixtures.js?v=7";
+import { registerLabel, renderRegistration } from "./registration.js?v=7";
+import { findEntry, renderEntries } from "./entries.js?v=7";
+import { breadcrumbs, enableSharing, enhanceSelects, href, longDate, shareControl, shortDate, timeLabel } from "./ui.js?v=7";
 
-import { icon, sportMark } from "./graphics.js?v=6";
+import { icon, sportMark } from "./graphics.js?v=7";
 
 const main = document.querySelector("main");
 const eligibilityOptions = [
@@ -118,7 +118,8 @@ function renderBoard(filters) {
 
 function renderHome(filters) {
   const next = sports.filter(isOpen).sort((a, b) => new Date(a.closes) - new Date(b.closes))[0];
-  main.innerHTML = `<header class="programme">
+  main.innerHTML = `${breadcrumbs([{ label: "Home", href: "./index.html" }, { label: "Tournaments" }])}
+    <header class="programme">
     <div class="programme-title"><time class="dateline" datetime="${dayOf(clock)}">${icon("calendar")}${longDate.format(clock)}</time>
       <h1 tabindex="-1">Campus <span>tournaments</span></h1></div>
     <div class="lanes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -176,7 +177,12 @@ function renderTournament(sport, category, filters) {
   const open = isOpen(sport);
   let entry;
   try { entry = findEntry(sport, category); } catch { /* Tournament information is public even if storage is unavailable. */ }
-  main.innerHTML = `<a class="back-link" href="${href("/", filters)}">All tournaments</a>
+  main.innerHTML = `${breadcrumbs([
+    { label: "Home", href: "./index.html" },
+    { label: "Tournaments", href: href("/", filters) },
+    { label: sport.name, href: href(`/tournaments/${sport.id}`, filters) },
+    { label: category.name },
+  ])}<a class="back-link" href="${href("/", filters)}">All tournaments</a>
     <div class="page-heading detail-heading">
       <div class="event-name">${sportMark(sport)}<h1 tabindex="-1">${sport.name}</h1></div>
       <span class="status ${open ? "open" : "closed"}">${open ? "Registration open" : "Registration closed"}</span>
@@ -252,7 +258,11 @@ function renderRoute(moveFocus = false) {
     } catch (error) {
       console.error("Unable to load entry", error);
       document.title = "Entries unavailable · UniSports";
-      main.innerHTML = '<h1 tabindex="-1">Cannot load saved entries</h1><p>Check browser storage access, then try again.</p><button class="text-button">Try again</button>';
+      main.innerHTML = `${breadcrumbs([
+        { label: "Home", href: "./index.html" },
+        { label: "My Entries", href: "#/entries" },
+        { label: "Unavailable" },
+      ])}<h1 tabindex="-1">Cannot load saved entries</h1><p>Check browser storage access, then try again.</p><button class="text-button">Try again</button>`;
       main.querySelector("button").onclick = () => renderRoute(true);
     }
   } else if (section === "tournaments" && !extra && sport && category) {
@@ -272,11 +282,18 @@ function renderRoute(moveFocus = false) {
       renderMatch(main, match, params);
     } else {
       document.title = "Match unavailable · UniSports";
-      main.innerHTML = '<div class="page-heading"><h1 tabindex="-1">Match unavailable</h1></div><p><a href="#/fixtures">Browse fixtures and results</a></p>';
+      main.innerHTML = `${breadcrumbs([
+        { label: "Home", href: "./index.html" },
+        { label: "Fixtures & Results", href: "#/fixtures" },
+        { label: "Match unavailable" },
+      ])}<div class="page-heading"><h1 tabindex="-1">Match unavailable</h1></div><p><a href="#/fixtures">Browse fixtures and results</a></p>`;
     }
   } else {
     document.title = "Page unavailable · UniSports";
-    main.innerHTML = '<div class="page-heading"><h1 tabindex="-1">Page unavailable</h1></div><p>We couldn’t find this page. <a href="#/">Browse tournaments</a></p>';
+    main.innerHTML = `${breadcrumbs([
+      { label: "Home", href: "./index.html" },
+      { label: "Page unavailable" },
+    ])}<div class="page-heading"><h1 tabindex="-1">Page unavailable</h1></div><p>We couldn’t find this page. <a href="#/">Browse tournaments</a></p>`;
   }
 
   if (moveFocus || focusTarget === "#bracket-title") main.querySelector(focusTarget)?.focus();
