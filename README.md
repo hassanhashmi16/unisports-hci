@@ -10,9 +10,9 @@ From the project folder, start a static server with Python 3.
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost:8000](http://localhost:8000/) to browse and filter tournaments, check deadlines and fees, and open a shareable event category. The season board uses 2 December 2026. Add `?later` to the URL before the hash to inspect the board after registration closes.
+Open [localhost:8000](http://localhost:8000/) for the UniSports landing page to follow the ball through a dribble, sliding tackle and shot. The page links directly to tournaments and fixtures and uses stills from the same play when reduced motion is enabled.
 
-Open [the UniSports landing page](http://localhost:8000/landing.html) to follow the ball through a dribble, sliding tackle and shot. The page links directly to tournaments and fixtures and uses stills from the same play when reduced motion is enabled.
+Open [localhost:8000/portal.html](http://localhost:8000/portal.html) to browse and filter tournaments, check deadlines and fees, and open a shareable event category. The season board uses 2 December 2026. Add `?later` to the URL before the hash to inspect the board after registration closes.
 
 In **Fixtures & Results**, look up Falcons to see the revised volleyball semifinal. Switch to **Results** and search for Omar to follow the completed chess quarterfinal into its bracket. A match's copy-link action shares its public details. The browser Back action restores the preceding list and filters.
 

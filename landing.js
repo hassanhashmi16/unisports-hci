@@ -1,3 +1,7 @@
+if (location.hash.startsWith('#/')) {
+  location.replace('./portal.html' + location.search + location.hash);
+}
+
 import { renderPlay } from './football-scene.js?v=5';
 
 const story = document.querySelector('[data-story]');
